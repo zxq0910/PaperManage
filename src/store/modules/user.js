@@ -3,8 +3,8 @@ import { request } from '@/utils'
 import { devtools } from "zustand/middleware";// 开启devtools 方便调试,使用浏览器插件redux-devtools
 
 const userStore = create(devtools((set) => ({
-  // 登录成功后 保存token
-  token: '',
+  // 登录成功后 保存token, 初始值从localStorage获取
+  token: localStorage.getItem('token_jike') || '',
   // 同步设置token
   setToken: (token) => set({ token }),
   // 异步方法 完成登录获取token
@@ -15,6 +15,8 @@ const userStore = create(devtools((set) => ({
     console.log(res)
     // 2.提交同步token的操作
     set({ token: res.data.token })
+    //存入localStorage
+    localStorage.setItem('token_jike', res.data.token)
   }
 })))
 
