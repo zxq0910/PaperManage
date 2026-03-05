@@ -1,12 +1,17 @@
 import { create } from 'zustand'
 import { request } from '@/utils'
 import { devtools } from "zustand/middleware";// 开启devtools 方便调试,使用浏览器插件redux-devtools
+import { setToken as setTokenUtils, getToken } from '@/utils/token'
 
 const userStore = create(devtools((set) => ({
   // 登录成功后 保存token, 初始值从localStorage获取
-  token: localStorage.getItem('token_jike') || '',
+  token: getToken() || '',
   // 同步设置token
-  setToken: (token) => set({ token }),
+  setToken: (token) => {
+    set({ token })
+    // 同步更新localStorage
+    setTokenUtils(token)
+  },
   // 异步方法 完成登录获取token
 
   fetchLogin: async (loginForm) => {
@@ -16,7 +21,7 @@ const userStore = create(devtools((set) => ({
     // 2.提交同步token的操作
     set({ token: res.data.token })
     //存入localStorage
-    localStorage.setItem('token_jike', res.data.token)
+    setTokenUtils(res.data.token)
   }
 })))
 
