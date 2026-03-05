@@ -1,10 +1,21 @@
 import './index.scss'
-import { Card, Form, Input, Button } from 'antd'
+import { Card, Form, Input, Button, message } from 'antd'
 import logo from '@/assets/logo.png'
+import userStore from '@/store/modules/user'
+import { useNavigate } from 'react-router-dom'
 
 const Login = () => {
-  const onFinish = values => {
+  const fetchLogin = userStore(state => state.fetchLogin)
+  const navigate = useNavigate()
+  //必须用异步函数，因为登录是异步操作
+  const onFinish = async values => {
     console.log('Success:', values);
+    //触发异步登录操作fetchLogin
+    await fetchLogin(values)
+    // 登录成功后，跳转到首页
+    navigate('/')
+    // 提示用户
+    message.success('登录成功')
   };
 
   return (
