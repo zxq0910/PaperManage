@@ -1,5 +1,7 @@
 import { Layout, Menu, Popconfirm } from 'antd'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import userStore from '@/store/modules/user'
 
 import {
   HomeOutlined,
@@ -43,13 +45,20 @@ const GeekLayout = () => {
   // 2.根据当前路由路径反向高亮菜单
   const selectedKey = location.pathname
 
+  //触发获取用户个人信息
+  const fetchUserInfo = userStore(state => state.fetchUserInfo)
+  useEffect(() => {
+    fetchUserInfo()
+  }, [])
+
+  const name = userStore(state => state.userInfo.mobile)
 
   return (
     <Layout>
       <Header className="header">
         <div className="logo" />
         <div className="user-info">
-          <span className="user-name">zxq</span>
+          <span className="user-name">{name}</span>
           <span className="user-logout">
             <Popconfirm title="是否确认退出？" okText="退出" cancelText="取消">
               <LogoutOutlined /> 退出

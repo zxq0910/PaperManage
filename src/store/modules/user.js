@@ -6,14 +6,15 @@ import { setToken as setTokenUtils, getToken } from '@/utils/token'
 const userStore = create(devtools((set) => ({
   // 登录成功后 保存token, 初始值从localStorage获取
   token: getToken() || '',
+  userInfo: {},
   // 同步设置token
   setToken: (token) => {
     set({ token })
     // 同步更新localStorage
     setTokenUtils(token)
   },
-  // 异步方法 完成登录获取token
 
+  // 异步方法 完成登录获取token
   fetchLogin: async (loginForm) => {
     //1.发送异步请求
     const res = await request.post('/authorizations', loginForm)
@@ -22,7 +23,18 @@ const userStore = create(devtools((set) => ({
     set({ token: res.data.token })
     //存入localStorage
     setTokenUtils(res.data.token)
-  }
+  },
+
+  // 同步设置用户信息
+  setUserInfo: (userInfo) => {
+    set({ userInfo })
+  },
+  // 异步方法获取用户信息
+  fetchUserInfo: async () => {
+    //1.发送异步请求
+    const res = await request.get('/user/profile')
+    set({ userInfo: res.data })
+  },
 })))
 
 export default userStore
