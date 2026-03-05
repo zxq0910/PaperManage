@@ -14,10 +14,23 @@ import { Link } from 'react-router-dom'
 import './index.scss'
 import ReactQuill from 'react-quill-new'
 import 'react-quill-new/dist/quill.snow.css'
-
+import { getChannelsAPI } from '@/apis/article'
+import { useState, useEffect } from 'react'
 const { Option } = Select
 
 const Publish = () => {
+  // 获取频道数据
+  const [channels, setChannels] = useState([])
+  // 组件挂载时获取频道数据
+  useEffect(() => {
+    const getChannelList = async () => {
+      const res = await getChannelsAPI()
+      setChannels(res.data.channels)
+    }
+    getChannelList()
+  }, [])
+
+
   return (
     <div className="publish">
       <Card
@@ -47,7 +60,10 @@ const Publish = () => {
             rules={[{ required: true, message: '请选择文章频道' }]}
           >
             <Select placeholder="请选择文章频道" style={{ width: 400 }}>
-              <Option value={0}>推荐</Option>
+              {/* value属性用户选中后会自动收集起来 */}
+              {channels.map(item => (
+                <Option key={item.id} value={item.id}>{item.name}</Option>
+              ))}
             </Select>
           </Form.Item>
           <Form.Item

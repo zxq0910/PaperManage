@@ -1,0 +1,9 @@
+// 封装文章相关的接口
+import { request } from '@/utils/request'
+// 获取频道列表
+export function getChannelsAPI() {
+  return request({
+    url: '/channels',
+    method: 'GET'
+  })
+}
