@@ -1,6 +1,7 @@
 // 封装axios请求
 import axios from 'axios'
 import { getToken } from '@/utils/token'
+import userStore from '@/store/modules/user'
 import { removeToken } from '@/utils/token'
 import { useNavigate } from 'react-router-dom'
 
@@ -44,6 +45,7 @@ request.interceptors.response.use((response) => {
     // 2.跳转到登录页
     const navigate = useNavigate()
     navigate('/login')
+    window.location.reload()
   }
   return Promise.reject(error)
 })
