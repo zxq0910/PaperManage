@@ -1,5 +1,9 @@
+html,
 body {
-  div {
-    color: blue;
-  }
+  margin: 0;
+  height: 100%;
+}
+
+#root {
+  height: 100%; //body的高度是100%，#root的高度也需要是100%，这样才能保证布局的高度是100%
 }
