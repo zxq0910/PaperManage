@@ -50,8 +50,17 @@ const GeekLayout = () => {
   useEffect(() => {
     fetchUserInfo()
   }, [])
-
+  // 获取用户姓名
   const name = userStore(state => state.userInfo.mobile)
+
+  // 退出登录
+  const clearUserInfo = userStore(state => state.clearUserInfo)
+  const onConfirm = () => {
+    // 触发退出登录操作
+    clearUserInfo()
+    // 跳转到登录页
+    navigate('/login')
+  }
 
   return (
     <Layout>
@@ -60,7 +69,7 @@ const GeekLayout = () => {
         <div className="user-info">
           <span className="user-name">{name}</span>
           <span className="user-logout">
-            <Popconfirm title="是否确认退出？" okText="退出" cancelText="取消">
+            <Popconfirm title="是否确认退出？" okText="退出" cancelText="取消" onConfirm={onConfirm}>
               <LogoutOutlined /> 退出
             </Popconfirm>
           </span>

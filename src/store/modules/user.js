@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { request } from '@/utils'
 import { devtools } from "zustand/middleware";// 开启devtools 方便调试,使用浏览器插件redux-devtools
-import { setToken as setTokenUtils, getToken } from '@/utils/token'
+import { setToken as setTokenUtils, getToken, removeToken } from '@/utils/token'
 
 const userStore = create(devtools((set) => ({
   // 登录成功后 保存token, 初始值从localStorage获取
@@ -35,6 +35,12 @@ const userStore = create(devtools((set) => ({
     const res = await request.get('/user/profile')
     set({ userInfo: res.data })
   },
+  // 退出登录，清理用户信息和token
+  clearUserInfo: () => {
+    set({ token: '', userInfo: {} })
+    // 清理localStorage中的token
+    removeToken()
+  }
 })))
 
 export default userStore
