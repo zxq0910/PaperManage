@@ -7,3 +7,20 @@ export function getChannelsAPI() {
     method: 'GET'
   })
 }
+
+// 发布文章
+export function publishArticleAPI(data) {
+  return request({
+    url: '/mp/articles?draft=false',
+    method: 'POST',
+    data
+  })
+}
+
+// 获取文章详情
+export function getArticleDetailAPI(id) {
+  return request({
+    url: `/articles/${id}`,
+    method: 'GET'
+  })
+}

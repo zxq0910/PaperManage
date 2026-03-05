@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom'
 import './index.scss'
 import ReactQuill from 'react-quill-new'
 import 'react-quill-new/dist/quill.snow.css'
-import { getChannelsAPI } from '@/apis/article'
+import { getChannelsAPI, publishArticleAPI } from '@/apis/article'
 import { useState, useEffect } from 'react'
 const { Option } = Select
 
@@ -30,6 +30,25 @@ const Publish = () => {
     getChannelList()
   }, [])
 
+  // 表单提交处理函数
+  const onFinish = (formValue) => {
+    const { title, content, channel_id } = formValue
+    // 1.按照接口文档的格式处理收集到的表单数据
+    const reqData = {
+      title,
+      content: content.trim(),
+      cover: {
+        type: 0,
+        images: []
+      },
+      channel_id
+    }
+
+    // 2. 发送请求
+    publishArticleAPI(reqData)
+    //成功后清空表单
+    formValue.resetFields()
+  }
 
   return (
     <div className="publish">
@@ -46,6 +65,7 @@ const Publish = () => {
           labelCol={{ span: 4 }}
           wrapperCol={{ span: 16 }}
           initialValues={{ type: 1 }}
+          onFinish={onFinish}
         >
           <Form.Item
             label="标题"
@@ -60,7 +80,7 @@ const Publish = () => {
             rules={[{ required: true, message: '请选择文章频道' }]}
           >
             <Select placeholder="请选择文章频道" style={{ width: 400 }}>
-              {/* value属性用户选中后会自动收集起来 */}
+              {/* value属性用户选中后会自动收集起来作为接口的提交字段 */}
               {channels.map(item => (
                 <Option key={item.id} value={item.id}>{item.name}</Option>
               ))}
