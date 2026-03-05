@@ -1,6 +1,9 @@
 // 封装axios请求
 import axios from 'axios'
 import { getToken } from '@/utils/token'
+import { removeToken } from '@/utils/token'
+import { useNavigate } from 'react-router-dom'
+
 //1.根域名配置
 //2.超时时间配置
 //3.请求拦截器
@@ -34,6 +37,14 @@ request.interceptors.response.use((response) => {
 }, (error) => {
   // 超出 2xx 范围的状态码都会触发该函数。
   // 对响应错误做点什么
+  // 监控401错误 跳转到登录页
+  if (error.response.status === 401) {
+    // 1.清理token
+    removeToken()
+    // 2.跳转到登录页
+    const navigate = useNavigate()
+    navigate('/login')
+  }
   return Promise.reject(error)
 })
 
