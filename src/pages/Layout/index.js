@@ -1,5 +1,5 @@
 import { Layout, Menu, Popconfirm } from 'antd'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 
 import {
   HomeOutlined,
@@ -36,6 +36,14 @@ const GeekLayout = () => {
     // 切换路由到二级路由
     navigate(e.key)
   }
+
+  // 反向高亮
+  // 1.获取当前路由路径
+  const location = useLocation()
+  // 2.根据当前路由路径反向高亮菜单
+  const selectedKey = location.pathname
+
+
   return (
     <Layout>
       <Header className="header">
@@ -54,7 +62,7 @@ const GeekLayout = () => {
           <Menu
             mode="inline"
             theme="dark"
-            defaultSelectedKeys={['1']}
+            selectedKeys={selectedKey}
             // 添加点击事件切换路由到二级路由
             onClick={onMemuClick}
             items={items}
