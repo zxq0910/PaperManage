@@ -11,12 +11,12 @@ import {
   message
 } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import './index.scss'
 import ReactQuill from 'react-quill-new'
 import 'react-quill-new/dist/quill.snow.css'
-import { publishArticleAPI } from '@/apis/article'
-import { useState } from 'react'
+import { publishArticleAPI, getArticleDetailAPI } from '@/apis/article'
+import { useEffect, useState } from 'react'
 import { useChannel } from '@/hooks/useChannel'
 const { Option } = Select
 
@@ -60,6 +60,20 @@ const Publish = () => {
     formValue.resetFields()
   }
 
+  // 回填数据
+  const [searchParams] = useSearchParams()
+  const articleId = searchParams.get('id')
+  // 获取实例
+  const [form] = Form.useForm()
+  useEffect(() => {
+    // 1.通过id获取文章详情
+    async function getArticleDetail() {
+      const res = await getArticleDetailAPI(articleId)
+      form.setFieldsValue(res.data)
+    }
+    getArticleDetail()
+  }, [articleId, form])
+
   return (
     <div className="publish">
       <Card
@@ -76,6 +90,7 @@ const Publish = () => {
           wrapperCol={{ span: 16 }}
           initialValues={{ type: 0 }}//默认封面类型为无图（value值为0）
           onFinish={onFinish}
+          form={form}
         >
           <Form.Item
             label="标题"
