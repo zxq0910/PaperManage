@@ -41,3 +41,12 @@ export function getArticleDetailAPI(id) {
     method: 'GET'
   })
 }
+
+// 编辑文章
+export function updateArticleAPI(data) {
+  return request({
+    url: `/mp/articles/${data.id}?draft=false`,
+    method: 'PUT',
+    data
+  })
+}

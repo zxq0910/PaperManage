@@ -15,7 +15,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import './index.scss'
 import ReactQuill from 'react-quill-new'
 import 'react-quill-new/dist/quill.snow.css'
-import { publishArticleAPI, getArticleDetailAPI } from '@/apis/article'
+import { publishArticleAPI, getArticleDetailAPI, updateArticleAPI } from '@/apis/article'
 import { useEffect, useState } from 'react'
 import { useChannel } from '@/hooks/useChannel'
 const { Option } = Select
@@ -58,17 +58,31 @@ const Publish = () => {
       content: content.trim(),
       cover: {
         type: imageType,
-        images: imageList.map(item => item.response.data.url)  //图片列表
+        // 这里的url处理逻辑是新增时候的逻辑
+        // 编辑文章时需要做处理
+        images: imageList.map(item => {
+          if (item.response) {
+            return item.response.data.url  // 新增文章时，item.response有值
+          }
+          return item.url   // 编辑文章时，item.response没有值，直接返回url
+        })  //图片列表
       },
       channel_id
     }
-    // 2. 发送请求
-    await publishArticleAPI(reqData)
+    // 2. 发送请求,如果有id,则是编辑文章,否则是发布新文章
+    if (articleId) {
+      // 编辑文章请求
+      await updateArticleAPI({ ...reqData, id: articleId })
+    } else {
+      // 发布新文章请求
+      await publishArticleAPI(reqData)
+    }
+
     //成功后清空表单
     form.resetFields()
     setImageList([])
     setImageType(0)
-    message.success('发布成功')
+    message.success(articleId ? '编辑成功' : '发布成功')
   }
 
   // 回填数据
@@ -186,7 +200,7 @@ const Publish = () => {
           <Form.Item wrapperCol={{ offset: 4 }}>
             <Space>
               <Button size="large" type="primary" htmlType="submit">
-                发布文章
+                {articleId ? '编辑文章' : '发布文章'}
               </Button>
             </Space>
           </Form.Item>
