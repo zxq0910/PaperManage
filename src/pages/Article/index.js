@@ -8,11 +8,13 @@ import img404 from '@/assets/error.png'
 import { useChannel } from '@/hooks/useChannel'
 import { getArticleListAPI, delArticleAPI } from '@/apis/article'
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const { Option } = Select
 const { RangePicker } = DatePicker
 
 const Article = () => {
+  const navigate = useNavigate()
   // 获取频道数据
   const { channelList } = useChannel()
 
@@ -64,7 +66,7 @@ const Article = () => {
       render: data => {
         return (
           <Space size="middle">
-            <Button type="primary" shape="circle" icon={<EditOutlined />} />
+            <Button type="primary" shape="circle" icon={<EditOutlined />} onClick={() => navigate(`/publish?id=${data.id}`)} />
             <Popconfirm
               title="确认删除该条文章吗?"
               onConfirm={() => onConfirm(data.id)}
