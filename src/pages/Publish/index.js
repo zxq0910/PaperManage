@@ -116,6 +116,7 @@ const Publish = () => {
               action={'http://geek.itheima.net/v1_0/upload'}//上传文件的接口地址
               name="image"//上传文件的字段名
               onChange={onChange}//上传文件成功后触发的事件
+              maxCount={imageType}//控制最大上传图片数量
             >
               <div style={{ marginTop: 8 }}>
                 {/* <PlusOutlined /> */}
