@@ -91,19 +91,44 @@ const Article = () => {
       title: 'wkwebview离线化加载h5资源解决方案'
     }
   ]
+  // 筛选功能
+  // 1.准备参数,根据后端接口文档定义
+  const [reqData, setReqData] = useState({
+    status: '',
+    channel_id: '',
+    begin_pubdate: '',
+    end_pubdate: '',
+    page: 1,
+    per_page: 4,
+  })
 
-  // 获取文章列表
+  // 获取文章列表,默认获取全部，如果reqData发生变化，把reqData作为参数调用接口获取筛选数据
   const [list, setList] = useState([])
   const [count, setCount] = useState(0)
   useEffect(() => {
     async function getList() {
-      const res = await getArticleListAPI()
+      const res = await getArticleListAPI(reqData)
       setList(res.data.results)
       setCount(res.data.total_count)
     }
     getList()
-  })
+  }, [reqData])
 
+
+  // 2,获取筛选数据
+  const onFinish = (formValue) => {
+    console.log(formValue);
+    // 3.把表单收集的数据放入参数中
+    setReqData({
+      ...reqData,//展开之前的参数,防止一些默认的参数被覆盖
+      channel_id: formValue.channel_id,
+      status: formValue.status,
+      begin_pubdate: formValue.date[0].format('YYYY-MM-DD'),
+      end_pubdate: formValue.date[1].format('YYYY-MM-DD'),
+    })
+    // 4.调用接口获取筛选数据
+
+  }
   return (
     <div>
       <Card
@@ -115,11 +140,13 @@ const Article = () => {
         }
         style={{ marginBottom: 20 }}
       >
-        <Form initialValues={{ status: '' }}>
+        <Form initialValues={{ status: '' }}
+          onFinish={onFinish}
+        >
           <Form.Item label="状态" name="status">
             <Radio.Group>
               <Radio value={''}>全部</Radio>
-              <Radio value={0}>草稿</Radio>
+              <Radio value={1}>待审核</Radio>
               <Radio value={2}>审核通过</Radio>
             </Radio.Group>
           </Form.Item>
