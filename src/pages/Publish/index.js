@@ -78,23 +78,29 @@ const Publish = () => {
   const [form] = Form.useForm()
   useEffect(() => {
     // 如果有id，才需要回填数据，否则就是发布新文章
-    if (!articleId) return
-    // 1.通过id获取文章详情
-    async function getArticleDetail() {
-      const res = await getArticleDetailAPI(articleId)
-      form.setFieldsValue({
-        ...res.data,
-        type: res.data.cover.type//回填封面类型
-      })
-      // 为什么无法直接回填图片列表？
-      // 因为图片列表是一个数组，而setFieldsValue只能回填简单类型的值
-      // 所以需要先把图片列表转换为对象数组，每个对象都有url属性
-      setImageType(res.data.cover.type)//回填图片列表
-      setImageList(res.data.cover.images.map(url => {
-        return { url }
-      }))
+    if (articleId) {
+      // 1.通过id获取文章详情
+      async function getArticleDetail() {
+        const res = await getArticleDetailAPI(articleId)
+        form.setFieldsValue({
+          ...res.data,
+          type: res.data.cover.type//回填封面类型
+        })
+        // 为什么无法直接回填图片列表？
+        // 因为图片列表是一个数组，而setFieldsValue只能回填简单类型的值
+        // 所以需要先把图片列表转换为对象数组，每个对象都有url属性
+        setImageType(res.data.cover.type)//回填图片列表
+        setImageList(res.data.cover.images.map(url => {
+          return { url }
+        }))
+      }
+      getArticleDetail()
+    } else {
+      // 如果是发布新文章时，必须清空表单和状态！！！
+      form.resetFields()//清空表单数据
+      setImageList([])//清空图片列表
+      setImageType(0)//类型默认为0
     }
-    getArticleDetail()
   }, [articleId, form])
 
   return (
@@ -103,7 +109,7 @@ const Publish = () => {
         title={
           <Breadcrumb items={[
             { title: <Link to={'/'}>首页</Link> },
-            { title: '发布文章' },
+            { title: `${articleId ? '编辑' : '发布'}文章` },
           ]}
           />
         }
