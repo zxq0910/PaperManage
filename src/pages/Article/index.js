@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
-import { Card, Breadcrumb, Form, Button, Radio, DatePicker, Select, Pagination } from 'antd'
+import { Card, Breadcrumb, Form, Button, Radio, DatePicker, Select, Popconfirm } from 'antd'
 //引入汉化包，让时间选择器显示中文
 import locale from 'antd/es/date-picker/locale/zh_CN'
 import { Table, Tag, Space } from 'antd'
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import img404 from '@/assets/error.png'
 import { useChannel } from '@/hooks/useChannel'
-import { getArticleListAPI } from '@/apis/article'
+import { getArticleListAPI, delArticleAPI } from '@/apis/article'
 import { useState, useEffect } from 'react'
 
 const { Option } = Select
@@ -65,12 +65,19 @@ const Article = () => {
         return (
           <Space size="middle">
             <Button type="primary" shape="circle" icon={<EditOutlined />} />
-            <Button
-              type="primary"
-              danger
-              shape="circle"
-              icon={<DeleteOutlined />}
-            />
+            <Popconfirm
+              title="确认删除该条文章吗?"
+              onConfirm={() => onConfirm(data.id)}
+              okText="确认"
+              cancelText="取消"
+            >
+              <Button
+                type="primary"
+                danger
+                shape="circle"
+                icon={<DeleteOutlined />}
+              />
+            </Popconfirm>
           </Space>
         )
       }
@@ -127,6 +134,13 @@ const Article = () => {
     getList()
   }, [reqData])
 
+  // 删除文章
+  const onConfirm = async (id) => {
+    // 1.调用删除文章接口
+    await delArticleAPI(id)
+    // 2.删除成功后，刷新列表，必须等数据删除成功后，再刷新列表，所有必须用 async await 等待删除完成在执行
+    setReqData({ ...reqData })
+  }
   return (
     <div>
       <Card
@@ -180,7 +194,9 @@ const Article = () => {
             total: count,
             current: reqData.page,
             pageSize: reqData.per_page,
-            onChange: page => setReqData({ ...reqData, page })
+            onChange: page => setReqData({ ...reqData, page }),
+            // 关闭分页器的大小切换功能
+            showSizeChanger: false,
           }}
         />
       </Card>
