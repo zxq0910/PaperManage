@@ -17,10 +17,11 @@ export function publishArticleAPI(data) {
   })
 }
 
-// 获取文章详情
-export function getArticleDetailAPI(id) {
+// 获取文章列表
+export function getArticleListAPI(params) {
   return request({
-    url: `/articles/${id}`,
-    method: 'GET'
+    url: '/mp/articles',
+    method: 'GET',
+    params
   })
 }
