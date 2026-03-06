@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { request } from '@/utils'
 import { devtools } from "zustand/middleware";// 开启devtools 方便调试,使用浏览器插件redux-devtools
 import { setToken as setTokenUtils, getToken, removeToken } from '@/utils/token'
 import { loginAPI, getProfileAPI } from '@/apis/user';

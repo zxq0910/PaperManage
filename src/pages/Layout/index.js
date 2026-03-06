@@ -49,7 +49,7 @@ const GeekLayout = () => {
   const fetchUserInfo = userStore(state => state.fetchUserInfo)
   useEffect(() => {
     fetchUserInfo()
-  }, [])
+  }, [fetchUserInfo])
   // 获取用户姓名
   const name = userStore(state => state.userInfo.mobile)
 

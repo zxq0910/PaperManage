@@ -1,7 +1,6 @@
 // 封装axios请求
 import axios from 'axios'
 import { getToken } from '@/utils/token'
-import userStore from '@/store/modules/user'
 import { removeToken } from '@/utils/token'
 import { useNavigate } from 'react-router-dom'
 

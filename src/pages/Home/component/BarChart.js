@@ -54,7 +54,7 @@ const BarChart = ({ title }) => {
     //4.使用图标参数完成图标渲染
     option && myChart.setOption(option);
 
-  }, [])
+  }, [title])
   return (
     <div ref={chartRef} style={{ width: '500px', height: '400px' }}></div>
   )

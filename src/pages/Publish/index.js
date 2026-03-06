@@ -4,8 +4,8 @@ import {
   Form,
   Button,
   Radio,
-  Input,
   Upload,
+  Input,
   Space,
   Select
 } from 'antd'
@@ -50,6 +50,11 @@ const Publish = () => {
     formValue.resetFields()
   }
 
+  // 上传文件成功后触发的事件
+  const onChange = (info) => {
+    console.log(info)
+  }
+
   return (
     <div className="publish">
       <Card
@@ -86,6 +91,32 @@ const Publish = () => {
               ))}
             </Select>
           </Form.Item>
+
+          <Form.Item label="封面">
+            <Form.Item name="type">
+              <Radio.Group>
+                <Radio value={1}>单图</Radio>
+                <Radio value={3}>三图</Radio>
+                <Radio value={0}>无图</Radio>
+              </Radio.Group>
+            </Form.Item>
+            {/* listType：决定选择文件框的外观样式
+                showUploadList：是否展示已上传文件列表
+             */}
+            <Upload
+              listType="picture-card"
+              showUploadList
+              action={'http://geek.itheima.net/v1_0/upload'}//上传文件的接口地址
+              name="image"//上传文件的字段名
+              onChange={onChange}//上传文件成功后触发的事件
+            >
+              <div style={{ marginTop: 8 }}>
+                {/* <PlusOutlined /> */}
+                +
+              </div>
+            </Upload>
+          </Form.Item>
+
           <Form.Item
             label="内容"
             name="content"
