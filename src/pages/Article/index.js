@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Card, Breadcrumb, Form, Button, Radio, DatePicker, Select } from 'antd'
+import { Card, Breadcrumb, Form, Button, Radio, DatePicker, Select, Pagination } from 'antd'
 //引入汉化包，让时间选择器显示中文
 import locale from 'antd/es/date-picker/locale/zh_CN'
 import { Table, Tag, Space } from 'antd'
@@ -102,19 +102,6 @@ const Article = () => {
     per_page: 4,
   })
 
-  // 获取文章列表,默认获取全部，如果reqData发生变化，把reqData作为参数调用接口获取筛选数据
-  const [list, setList] = useState([])
-  const [count, setCount] = useState(0)
-  useEffect(() => {
-    async function getList() {
-      const res = await getArticleListAPI(reqData)
-      setList(res.data.results)
-      setCount(res.data.total_count)
-    }
-    getList()
-  }, [reqData])
-
-
   // 2,获取筛选数据
   const onFinish = (formValue) => {
     console.log(formValue);
@@ -126,9 +113,20 @@ const Article = () => {
       begin_pubdate: formValue.date[0].format('YYYY-MM-DD'),
       end_pubdate: formValue.date[1].format('YYYY-MM-DD'),
     })
-    // 4.调用接口获取筛选数据
-
   }
+  // 4.调用接口获取筛选数据
+  // 获取文章列表,默认获取全部，如果reqData发生任意变化，把reqData作为参数调用接口获取筛选数据
+  const [list, setList] = useState([])
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    async function getList() {
+      const res = await getArticleListAPI(reqData)
+      setList(res.data.results)
+      setCount(res.data.total_count)
+    }
+    getList()
+  }, [reqData])
+
   return (
     <div>
       <Card
@@ -177,7 +175,14 @@ const Article = () => {
       </Card>
       {/* 表格区域 */}
       <Card title={`根据筛选条件共查询到 ${count} 条结果：`}>
-        <Table rowKey="id" columns={columns} dataSource={list} />
+        <Table rowKey="id" columns={columns} dataSource={list}
+          pagination={{
+            total: count,
+            current: reqData.page,
+            pageSize: reqData.per_page,
+            onChange: page => setReqData({ ...reqData, page })
+          }}
+        />
       </Card>
     </div>
   )
