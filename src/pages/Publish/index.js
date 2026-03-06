@@ -7,7 +7,8 @@ import {
   Upload,
   Input,
   Space,
-  Select
+  Select,
+  message
 } from 'antd'
 // import { PlusOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
@@ -30,26 +31,6 @@ const Publish = () => {
     getChannelList()
   }, [])
 
-  // 表单提交处理函数
-  const onFinish = (formValue) => {
-    const { title, content, channel_id } = formValue
-    // 1.按照接口文档的格式处理收集到的表单数据
-    const reqData = {
-      title,
-      content: content.trim(),
-      cover: {
-        type: 0,
-        images: []
-      },
-      channel_id
-    }
-
-    // 2. 发送请求
-    publishArticleAPI(reqData)
-    //成功后清空表单
-    formValue.resetFields()
-  }
-
   // 上传文件成功后触发的事件
   const [imageList, setImageList] = useState([])
   const onChange = (info) => {
@@ -59,6 +40,31 @@ const Publish = () => {
   const [imageType, setImageType] = useState(0)
   const onChangeType = (e) => {
     setImageType(e.target.value)
+  }
+
+
+  // 表单提交处理函数
+  const onFinish = (formValue) => {
+    // 提交前校验类型imageType是否和实际的图片列表iamgelist数量一致
+    if (imageType !== imageList.length) {
+      message.error('封面类型和图片数量不一致')
+      return
+    }
+    const { title, content, channel_id } = formValue
+    // 1.按照接口文档的格式处理收集到的表单数据
+    const reqData = {
+      title,
+      content: content.trim(),
+      cover: {
+        type: imageType,
+        images: imageList.map(item => item.response.data.url)  //图片列表
+      },
+      channel_id
+    }
+    // 2. 发送请求
+    publishArticleAPI(reqData)
+    //成功后清空表单
+    formValue.resetFields()
   }
 
   return (
