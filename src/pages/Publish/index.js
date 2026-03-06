@@ -10,26 +10,19 @@ import {
   Select,
   message
 } from 'antd'
-// import { PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
 import './index.scss'
 import ReactQuill from 'react-quill-new'
 import 'react-quill-new/dist/quill.snow.css'
-import { getChannelsAPI, publishArticleAPI } from '@/apis/article'
-import { useState, useEffect } from 'react'
+import { publishArticleAPI } from '@/apis/article'
+import { useState } from 'react'
+import { useChannel } from '@/hooks/useChannel'
 const { Option } = Select
 
 const Publish = () => {
   // 获取频道数据
-  const [channels, setChannels] = useState([])
-  // 组件挂载时获取频道数据
-  useEffect(() => {
-    const getChannelList = async () => {
-      const res = await getChannelsAPI()
-      setChannels(res.data.channels)
-    }
-    getChannelList()
-  }, [])
+  const { channelList } = useChannel()
 
   // 上传文件成功后触发的事件
   const [imageList, setImageList] = useState([])
@@ -98,7 +91,7 @@ const Publish = () => {
           >
             <Select placeholder="请选择文章频道" style={{ width: 400 }}>
               {/* value属性用户选中后会自动收集起来作为接口的提交字段 */}
-              {channels.map(item => (
+              {channelList.map(item => (
                 <Option key={item.id} value={item.id}>{item.name}</Option>
               ))}
             </Select>
@@ -125,8 +118,7 @@ const Publish = () => {
               maxCount={imageType}//控制最大上传图片数量
             >
               <div style={{ marginTop: 8 }}>
-                {/* <PlusOutlined /> */}
-                +
+                <PlusOutlined />
               </div>
             </Upload>
             }
