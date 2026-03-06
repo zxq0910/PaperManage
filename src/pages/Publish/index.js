@@ -51,8 +51,14 @@ const Publish = () => {
   }
 
   // 上传文件成功后触发的事件
+  const [imageList, setImageList] = useState([])
   const onChange = (info) => {
-    console.log(info)
+    setImageList(info.fileList)
+  }
+  // 封面类型改变时触发的事件
+  const [imageType, setImageType] = useState(0)
+  const onChangeType = (e) => {
+    setImageType(e.target.value)
   }
 
   return (
@@ -69,7 +75,7 @@ const Publish = () => {
         <Form
           labelCol={{ span: 4 }}
           wrapperCol={{ span: 16 }}
-          initialValues={{ type: 1 }}
+          initialValues={{ type: 0 }}//默认封面类型为无图（value值为0）
           onFinish={onFinish}
         >
           <Form.Item
@@ -94,7 +100,7 @@ const Publish = () => {
 
           <Form.Item label="封面">
             <Form.Item name="type">
-              <Radio.Group>
+              <Radio.Group onChange={onChangeType}>
                 <Radio value={1}>单图</Radio>
                 <Radio value={3}>三图</Radio>
                 <Radio value={0}>无图</Radio>
@@ -103,7 +109,8 @@ const Publish = () => {
             {/* listType：决定选择文件框的外观样式
                 showUploadList：是否展示已上传文件列表
              */}
-            <Upload
+            {/* 封面类型为单图或三图时，展示上传文件框 */}
+            {imageType !== 0 && <Upload
               listType="picture-card"
               showUploadList
               action={'http://geek.itheima.net/v1_0/upload'}//上传文件的接口地址
@@ -115,6 +122,7 @@ const Publish = () => {
                 +
               </div>
             </Upload>
+            }
           </Form.Item>
 
           <Form.Item
