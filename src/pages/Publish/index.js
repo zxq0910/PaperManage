@@ -29,6 +29,14 @@ const Publish = () => {
   const onChange = (info) => {
     setImageList(info.fileList)
   }
+  // 上传前校验文件大小
+  const beforeUpload = (file) => {
+    const isLt10M = file.size / 1024 / 1024 < 10
+    if (!isLt10M) {
+      message.error('图片大小不能超过 10MB!')
+    }
+    return isLt10M
+  }
   // 封面类型改变时触发的事件
   const [imageType, setImageType] = useState(0)
   const onChangeType = (e) => {
@@ -37,7 +45,7 @@ const Publish = () => {
 
 
   // 表单提交处理函数
-  const onFinish = (formValue) => {
+  const onFinish = async (formValue) => {
     // 提交前校验类型imageType是否和实际的图片列表iamgelist数量一致
     if (imageType !== imageList.length) {
       message.error('封面类型和图片数量不一致')
@@ -55,9 +63,12 @@ const Publish = () => {
       channel_id
     }
     // 2. 发送请求
-    publishArticleAPI(reqData)
+    await publishArticleAPI(reqData)
     //成功后清空表单
-    formValue.resetFields()
+    form.resetFields()
+    setImageList([])
+    setImageType(0)
+    message.success('发布成功')
   }
 
   // 回填数据
@@ -66,10 +77,22 @@ const Publish = () => {
   // 获取实例
   const [form] = Form.useForm()
   useEffect(() => {
+    // 如果有id，才需要回填数据，否则就是发布新文章
+    if (!articleId) return
     // 1.通过id获取文章详情
     async function getArticleDetail() {
       const res = await getArticleDetailAPI(articleId)
-      form.setFieldsValue(res.data)
+      form.setFieldsValue({
+        ...res.data,
+        type: res.data.cover.type//回填封面类型
+      })
+      // 为什么无法直接回填图片列表？
+      // 因为图片列表是一个数组，而setFieldsValue只能回填简单类型的值
+      // 所以需要先把图片列表转换为对象数组，每个对象都有url属性
+      setImageType(res.data.cover.type)//回填图片列表
+      setImageList(res.data.cover.images.map(url => {
+        return { url }
+      }))
     }
     getArticleDetail()
   }, [articleId, form])
@@ -130,7 +153,9 @@ const Publish = () => {
               action={'http://geek.itheima.net/v1_0/upload'}//上传文件的接口地址
               name="image"//上传文件的字段名
               onChange={onChange}//上传文件成功后触发的事件
+              beforeUpload={beforeUpload}//上传前校验文件大小
               maxCount={imageType}//控制最大上传图片数量
+              fileList={imageList}//回填图片列表
             >
               <div style={{ marginTop: 8 }}>
                 <PlusOutlined />
