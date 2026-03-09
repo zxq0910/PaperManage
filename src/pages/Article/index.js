@@ -7,13 +7,13 @@ import { EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import img404 from '@/assets/error.png'
 import { useChannel } from '@/hooks/useChannel'
 import { getArticleListAPI, delArticleAPI } from '@/apis/article'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useMemo, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const { Option } = Select
 const { RangePicker } = DatePicker
 
-const Article = () => {
+const Article = memo(() => {
   const navigate = useNavigate()
   // 获取频道数据
   const { channelList } = useChannel()
@@ -24,7 +24,7 @@ const Article = () => {
     2: <Tag color="green">审核通过</Tag>
   }
   // 准备列数据
-  const columns = [
+  const columns = useMemo(() => [
     {
       title: '封面',
       dataIndex: 'cover',
@@ -84,7 +84,7 @@ const Article = () => {
         )
       }
     }
-  ]
+  ], [])
   // 准备表格body数据，原始静态数据
   // const data = [
   //   {
@@ -112,7 +112,7 @@ const Article = () => {
   })
 
   // 2,获取筛选数据
-  const onFinish = (formValue) => {
+  const onFinish = useCallback((formValue) => {
     console.log(formValue);
     // 3.把表单收集的数据放入参数中
     setReqData({
@@ -122,7 +122,7 @@ const Article = () => {
       begin_pubdate: formValue.date[0].format('YYYY-MM-DD'),
       end_pubdate: formValue.date[1].format('YYYY-MM-DD'),
     })
-  }
+  }, [reqData])
   // 4.调用接口获取筛选数据
   // 获取文章列表,默认获取全部，如果reqData发生任意变化，把reqData作为参数调用接口获取筛选数据
   const [list, setList] = useState([])
@@ -204,6 +204,6 @@ const Article = () => {
       </Card>
     </div>
   )
-}
+})
 
 export default Article
